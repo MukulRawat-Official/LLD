@@ -1,0 +1,34 @@
+# 02 — 16 Design Patterns
+
+> **Mode: Learning Style** — Brainstorm requirements & draw UML first, code from scratch with helpful hints when stuck, and fill in any skipped edge cases or design takeaways afterward for complete understanding.
+
+| # | Pattern | Category | Practice Prompt |
+| :- | :--- | :--- | :--- |
+| 00 | [**Prerequisites**](./00-prerequisites/uml-basics/UML.md) | Reference | [UML Basics](./00-prerequisites/uml-basics/UML.md) & [Access & Naming Conventions](./00-prerequisites/access-and-naming/README.md) |
+| 01 | **Strategy** | Behavioral | E-Commerce Checkout (UPI / Card / Wallet + Runtime Switching) |
+| 02 | **Factory** | Creational | Notification Sender & Cross-Platform UI Kit |
+| 03 | **Singleton** | Creational | Thread-Safe `AppConfig` / `ConnectionPool` (DCL + Enum) |
+| 04 | **Builder** | Creational | Immutable `HttpRequest` / Meal Builder with Validation |
+| 05 | **Observer** | Behavioral | Stock Alert / "Notify Me" Restock System |
+| 06 | **Decorator** | Structural | Coffee / Pizza Billing with Stackable Add-ons |
+| 07 | **Adapter** | Structural | Wrapping 3rd-Party Payment SDK behind clean interface |
+| 08 | **Facade** | Structural | 1-Click `OrderCheckoutFacade` Orchestrator |
+| 09 | **Command** | Behavioral | Smart Remote / Editor with `execute()` & `undo()` |
+| 10 | **Template Method** | Behavioral | Standardized Settlement / Data Export Pipeline |
+| 11 | **Iterator** | Behavioral | Custom Playlist / Paginated Feed Traversal |
+| 12 | **Composite** | Structural | Recursive File & Folder System (`getSize()`, `ls()`) |
+| 13 | **Proxy** | Structural | Role-Checked & Cached Service Proxy |
+| 14 | **Chain of Responsibility** | Behavioral | Logger Levels / ATM Cash Dispenser / Auth Filters |
+| 15 | **State** | Behavioral | Vending Machine / Order Lifecycle State Machine |
+| 16 | **Bridge** | Structural | Notification Type × Delivery Channel |
+
+## UML Arrow Cheat Sheet (Mermaid `classDiagram`)
+
+| Relationship | Meaning | Java Equivalent | Mermaid Syntax |
+| :--- | :--- | :--- | :--- |
+| **Realization** | Implements interface | `class A implements B` | `B <\|.. A` |
+| **Inheritance** | Extends class | `class A extends B` | `B <\|-- A` |
+| **Composition** | Strong `has-a` (owns lifecycle) | `private final List<B> items` | `A *-- B` |
+| **Aggregation** | Weak `has-a` (passed in) | Injected via constructor/setter | `A o-- B` |
+| **Association** | Field reference | `private B ref;` | `A --> B` |
+| **Dependency** | Method param / local var | `void f(B b)` | `A ..> B` |
