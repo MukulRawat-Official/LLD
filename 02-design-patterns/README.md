@@ -5,7 +5,7 @@
 | # | Pattern | Category | Practice Prompt |
 | :- | :--- | :--- | :--- |
 | 00 | [**Prerequisites**](./00-prerequisites/uml-basics/UML.md) | Reference | [UML Basics](./00-prerequisites/uml-basics/UML.md) & [Access & Naming Conventions](./00-prerequisites/access-and-naming/README.md) |
-| 01 | **Strategy** | Behavioral | E-Commerce Checkout (UPI / Card / Wallet + Runtime Switching) |
+| 01 | [**Strategy**](./01-strategy/UML.md) | Behavioral | E-Commerce Checkout (UPI / Card / Wallet + Runtime Switching) |
 | 02 | **Factory** | Creational | Notification Sender & Cross-Platform UI Kit |
 | 03 | **Singleton** | Creational | Thread-Safe `AppConfig` / `ConnectionPool` (DCL + Enum) |
 | 04 | **Builder** | Creational | Immutable `HttpRequest` / Meal Builder with Validation |
