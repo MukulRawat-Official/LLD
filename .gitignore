@@ -1,0 +1,27 @@
+# Compiled Java class files & build output
+*.class
+out/
+runs/
+bin/
+target/
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]
+
+# OS & IDE noise
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# Temp HTML generated during PDF export
+scripts/.tmp_uml_render.html
+
+# Local agent, planning & helper scripts (kept local, not pushed to GitHub)
+.agents/
+AGENTS.md
+AIM.md
+learning-md/
+scripts/
