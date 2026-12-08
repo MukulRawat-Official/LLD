@@ -1,7 +1,7 @@
 # P01 — Strategy Pattern: Lesson & UML
 
 > **Topic:** Behavioral Design Pattern — Strategy  
-> **Status:** `0. Definition & Standard UML` → `1. Problem Statement` → `2. Live Example UML` → `3. Verified Sample Code` (Active) → `4. Revision PDF`
+> **Status:** `0. Definition & Standard UML` → `1. Problem Statement` → `2. Live Example UML` → `3. Verified Sample Code` → `4. Revision PDF` (Done ✅)
 
 ---
 
@@ -51,8 +51,23 @@ classDiagram
 ```
 
 **Reading the Arrows:**
-- **`o--` Aggregation (Weak `has-a`):** `Context` holds a `Strategy` passed in via constructor/setter; the strategy object can exist independently (unlike Composition `*--` / strong `has-a`, where the child dies with the parent).
-- **`<|..` Realization (`implements`):** Dashed line + hollow triangle means a class **implements an interface** (unlike Inheritance `<|--` / `extends`, which uses a **solid** line + hollow triangle).
+- **`Context ◇── Strategy` (Aggregation, weak `has-a`):** `Context` holds a `Strategy` passed in via constructor/setter; the strategy object can exist independently (unlike Composition `◆──`, where the child dies with the parent).
+- **`Strategy ◁╌╌ ConcreteStrategyA / B` (Realization, `implements`):** Concrete classes implement the `Strategy` interface (unlike Inheritance `◁──` / `extends`).
+
+```java
+interface RouteStrategy {                          // [Strategy]
+    void buildRoute(String from, String to);
+}
+class FastestRoute implements RouteStrategy {      // [ConcreteStrategyA] - implements Strategy (Realization)
+    public void buildRoute(String from, String to) { System.out.println("Highway route"); }
+}
+class Navigator {                                  // [Context]
+    private RouteStrategy strategy;                // Aggregation (weak has-a) to [Strategy]
+    Navigator(RouteStrategy s) { this.strategy = s; }
+    void setStrategy(RouteStrategy s) { this.strategy = s; }
+    void navigate(String from, String to) { strategy.buildRoute(from, to); }
+}
+```
 
 ---
 
@@ -129,10 +144,36 @@ classDiagram
 
 ## 3. Live Example — Sample Java Code
 
-_Pending — awaiting your Java implementation in `02-design-patterns/01-strategy/`._
+- **Full Verified Implementation:** [`Strategy.java`](./Strategy.java) *(compiled & tested with `javac` + `java -ea Strategy`)*
+
+**Core Wiring Snapshot (Quick Revision):**
+```java
+interface PaymentStrategy { void pay(double amount); }
+
+class CheckoutService {
+    private PaymentStrategy strategy;
+    CheckoutService(PaymentStrategy s) { setPaymentStrategy(s); }
+    public void setPaymentStrategy(PaymentStrategy s) {
+        if (s == null) throw new IllegalArgumentException("Strategy cannot be null");
+        this.strategy = s;
+    }
+    public void checkout(double amount) { strategy.pay(amount); }
+}
+
+// Runtime switching & fallback in main():
+CheckoutService checkout = new CheckoutService(new UpiPayment("Mukul@upi"));
+checkout.setPaymentStrategy(new WalletPayment("123456789012", 10000));
+try { checkout.checkout(1e8); }
+catch (IllegalStateException e) { checkout.setPaymentStrategy(creditCard); checkout.checkout(1e8); }
+```
 
 ---
 
 ## 4. Revision Takeaways
 
-_Pending — key LLD takeaways & trade-offs added after code review._
+> *General Java & Machine Coding habits learned here live in [`Java & Machine Coding Handbook`](../00-prerequisites/java-lld-handbook/README.md).*
+
+1. **Core Trigger:** Use Strategy whenever a `Context` must swap interchangeable behaviors at runtime without `if/else` or `switch` sprawl.
+2. **ISP & Tell-Don't-Ask:** Never put `getBalance()` on `PaymentStrategy` (UPI/Card don't expose raw balances — ISP); `CheckoutService` simply tells `strategy.pay(amount)` and lets `WalletPayment` validate & deduct internally (Tell, Don't Ask).
+3. **Strategy vs. State:** In **Strategy**, the *client* chooses/swaps behavior from outside (`setPaymentStrategy`); in **State**, the object transitions its own state internally based on lifecycle events.
+4. **OCP Follow-Up (`CryptoPayment`):** Adding `CryptoPayment` (wallet address + 2% network fee) requires **0 edits** to `CheckoutService`, `PaymentStrategy`, or existing classes — just add one new `implements PaymentStrategy` class.
