@@ -11,6 +11,8 @@
 
 **Definition:** Encapsulate a family of interchangeable algorithms behind a common interface and compose them into a `Context`, so the algorithm can vary and swap at runtime independently of the client that uses it.
 
+> **Mental Model (How to Think):** In Strategy, we focus on **swapping behavior at runtime**. We put each interchangeable behavior behind one `interface` (and its concrete classes), hold that `interface` as a **field** inside a `Context` class (`HAS-A` Aggregation), and let the caller switch behaviors anytime via constructor or setter (`void`) without ever editing `Context`.
+
 **Core Participants:**
 - **`Strategy` (`interface`):** Defines the common contract for all interchangeable algorithms.
 - **`ConcreteStrategyA / B`:** Implements a specific algorithm variant.

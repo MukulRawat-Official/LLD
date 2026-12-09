@@ -73,6 +73,7 @@ Writing `new IllegalArgumentException("...")` only allocates an object — you *
 - **Runtime Trap (`%d` on `double`):** Passing a `double` to `%d` compiles but crashes at runtime with `IllegalFormatConversionException` — always use `%.2f` for money/decimals.
 - **Short-Circuit String Check (`||` stops at first `true`):** Check `s == null || s.isBlank()` first so subsequent `.contains(...)` or `.length()` calls never throw `NullPointerException`.
 - **Guard `.substring()` Slices:** Mention heavy regex/Luhn checks verbally in interviews, **but** guard `cardNumber.length() < 4` whenever code calls `.substring(length() - 4)` to prevent `StringIndexOutOfBoundsException`.
+- **`enum` in `switch` + `null` Guard:** Inside `switch (type)`, write `case EMAIL -> ...` (unqualified — `case MessageType.EMAIL` is a compile error); outside `switch`, always qualify (`MessageType.EMAIL`). Always guard `if (type == null)` before `switch` to avoid a raw `NullPointerException`.
 
 ---
 
@@ -96,3 +97,5 @@ Writing `new IllegalArgumentException("...")` only allocates an object — you *
 - **Constructor Injection vs `null` Default:** Pass required dependencies in the constructor so objects start valid at birth, and add a setter only when runtime swapping is required.
 - **Stub External Gateways vs. Owned State:** Never hardcode fake balances for external systems. Say out loud: *"UPI/Card hit external bank gateways, so I'm logging a receipt here and would inject a gateway client in prod; our app owns `WalletPayment` balance, so I track and deduct it in memory."*
 - **Catch Specific Exceptions in Fallbacks:** Catch `IllegalStateException` (business failure → switch payment method), not broad `Exception`.
+- **`interface` vs. `abstract class`:** Use `interface` for a pure contract (`Notification`, `PaymentStrategy`); use `abstract class` when subclasses share workflow, `protected` hooks (`protected abstract createNotification()`), or instance fields (`NotificationFactory`).
+- **Constructor Config vs. Method Params (ISP):** Keep fixed per-instance config (`fromEmail`, API key) in the constructor of *only* the classes that need it; keep per-call data (`toUser`, `message`) in the interface method so channels like Push aren't forced to accept unused parameters.

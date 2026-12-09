@@ -23,12 +23,12 @@ Quick reference for reading and drawing every UML Class Diagram in this reposito
 
 | Relationship | Visual Arrow | Mermaid | Meaning | Java Equivalent | Example |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Realization** | `◁╌╌` Dashed line + hollow triangle | `A <\|.. B` | `B` fulfills contract `A` | `class B implements A` | `PaymentStrategy <\|.. UpiPayment` |
-| **Inheritance** | `◁──` Solid line + hollow triangle | `A <\|-- B` | `B` is-a specialized `A` | `class B extends A` | `Vehicle <\|-- Car` |
-| **Composition** | `◆──` Solid line + **filled** diamond | `A *-- B` | Strong `has-a` (`A` owns `B`'s lifecycle) | `private final List<B> items = new ArrayList<>();` | `House *-- Room` |
-| **Aggregation** | `◇──` Solid line + **hollow** diamond | `A o-- B` | Weak `has-a` (`B` can exist without `A`) | Passed via constructor / setter | `Team o-- Player` |
-| **Association** | `──>` Solid line + open arrow | `A --> B` | `A` knows/holds a reference to `B` | `private B ref;` | `Order --> User` |
-| **Dependency** | `╌╌>` Dashed line + open arrow | `A ..> B` | `A` uses `B` temporarily | Method parameter or local var `void f(B b)` | `ReportService ..> PdfExporter` |
+| **Realization** *(IS-A / implements)* | `◁╌╌` Dashed line + hollow triangle | `A <\|.. B` | `B` fulfills contract `A` | `class B implements A` | `PaymentStrategy <\|.. UpiPayment` |
+| **Inheritance** *(IS-A / extends)* | `◁──` Solid line + hollow triangle | `A <\|-- B` | `B` is-a specialized `A` | `class B extends A` | `Vehicle <\|-- Car` |
+| **Composition** *(Strong HAS-A)* | `◆──` Solid line + **filled** diamond | `A *-- B` | Strong `has-a` (`A` owns `B`'s lifecycle) | `private final List<B> items = new ArrayList<>();` | `House *-- Room` |
+| **Aggregation** *(Weak HAS-A)* | `◇──` Solid line + **hollow** diamond | `A o-- B` | Weak `has-a` (`B` can exist without `A`) | Passed via constructor / setter | `Team o-- Player` |
+| **Association** *(HAS-A / knows-a)* | `──>` Solid line + open arrow | `A --> B` | `A` knows/holds a reference to `B` | `private B ref;` | `Order --> User` |
+| **Dependency** *(USES-A)* | `╌╌>` Dashed line + open arrow | `A ..> B` | `A` uses `B` temporarily | Method parameter or local var `void f(B b)` | `ReportService ..> PdfExporter` |
 
 ---
 
@@ -60,8 +60,8 @@ classDiagram
     Team o-- Player : Aggregation (◇ weak has-a)
     Vehicle <|-- Car : Inheritance (extends)
     Flyable <|.. Bird : Realization (implements)
-    Order --> User : Association (field ref)
-    ReportService ..> PdfExporter : Dependency (method param)
+    Order --> User : Association (HAS-A / field ref)
+    ReportService ..> PdfExporter : Dependency (USES-A / method param)
 ```
 
 ---
@@ -108,4 +108,4 @@ class ReportService {
 
 - **Realization (`<|..`) vs Inheritance (`<|--`):** `implements` an interface (contract only, dashed) vs `extends` a class (inherits fields/code, solid).
 - **Composition (`*--`) vs Aggregation (`o--`):** If the parent dies, does the child die too? **Yes** = Composition (`House` → `Room`); **No** = Aggregation (`Team` → `Player`).
-- **Association (`-->`) vs Dependency (`..>`):** Stored as a **class field** (`private B b`) = Association; only used in a **method parameter/local variable** = Dependency.
+- **Association (`-->`) / Aggregation (`o--`) vs Dependency (`..>`):** **The Field Test:** Stored as a **class field** (`private B b`) = **HAS-A** (Aggregation / Composition / Association); only used in a **method parameter, local var, or return value** = **USES-A** (Dependency).
