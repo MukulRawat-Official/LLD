@@ -8,7 +8,7 @@
 | 01 | [**Strategy**](./01-strategy/UML.md) | Behavioral | E-Commerce Checkout (UPI / Card / Wallet + Runtime Switching) |
 | 02 | [**Factory**](./02-factory/UML.md) | Creational | Multi-Channel Notification Sender (Simple Factory + Factory Method) |
 | 03 | [**Singleton**](./03-singleton/UML.md) | Creational | Thread-Safe `AppConfig` / `ConnectionPool` (DCL + Enum) |
-| 04 | **Builder** | Creational | Immutable `HttpRequest` / Meal Builder with Validation |
+| 04 | [**Builder**](./04-builder/UML.md) | Creational | Immutable `HttpRequest` / Meal Builder with Validation |
 | 05 | **Observer** | Behavioral | Stock Alert / "Notify Me" Restock System |
 | 06 | **Decorator** | Structural | Coffee / Pizza Billing with Stackable Add-ons |
 | 07 | **Adapter** | Structural | Wrapping 3rd-Party Payment SDK behind clean interface |
