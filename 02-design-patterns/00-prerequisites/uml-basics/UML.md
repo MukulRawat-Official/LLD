@@ -12,6 +12,7 @@ Quick reference for reading and drawing every UML Class Diagram in this reposito
 | `-` | Private | `private` |
 | `#` | Protected | `protected` |
 | `~` | Package-private | *(no modifier)* |
+| `underline` / `$` | Static member (`-instance$`, `+getInstance()$`) | `static` |
 | `<<interface>>` | Interface (contract only) | `interface PaymentStrategy` |
 | `<<abstract>>` | Abstract class (partial state/code) | `abstract class Vehicle` |
 | `<<enum>>` | Fixed set of constants | `enum OrderStatus` |
@@ -104,8 +105,11 @@ class ReportService {
 
 ---
 
-## 5. Three Common Confusions (1-Line Rule)
+## 5. Common Confusions (1-Line Rule)
 
 - **Realization (`<|..`) vs Inheritance (`<|--`):** `implements` an interface (contract only, dashed) vs `extends` a class (inherits fields/code, solid).
 - **Composition (`*--`) vs Aggregation (`o--`):** If the parent dies, does the child die too? **Yes** = Composition (`House` → `Room`); **No** = Aggregation (`Team` → `Player`).
-- **Association (`-->`) / Aggregation (`o--`) vs Dependency (`..>`):** **The Field Test:** Stored as a **class field** (`private B b`) = **HAS-A** (Aggregation / Composition / Association); only used in a **method parameter, local var, or return value** = **USES-A** (Dependency).
+- **Association (`-->`) / Aggregation (`o--`) vs Dependency (`..>`):** **The Field Test:**
+  - **Field** *(class / instance variable declared inside the class, outside any method — e.g. `private B b;`)* = **HAS-A** (Association / Aggregation / Composition).
+  - **Local variable / parameter / return type** *(declared inside a method, e.g. `void f(B b)` or `B b = Singleton.getInstance();` inside `main()`)* = **USES-A** (Dependency `..>`).
+- **Plain Association (`-->`) vs Diamond (`o--` / `*--`):** Diamonds are **only for Whole–Part** relationships (`House` ◆── `Room`, `Team` ◇── `Player`). When a class simply holds a reference to another object or **itself** (e.g., `Order ──> User` or `Singleton ──> Singleton` holding its own `static instance`), use a plain **Association (`──>`)** with **no diamond**.

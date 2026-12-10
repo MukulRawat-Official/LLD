@@ -99,3 +99,46 @@ Writing `new IllegalArgumentException("...")` only allocates an object — you *
 - **Catch Specific Exceptions in Fallbacks:** Catch `IllegalStateException` (business failure → switch payment method), not broad `Exception`.
 - **`interface` vs. `abstract class`:** Use `interface` for a pure contract (`Notification`, `PaymentStrategy`); use `abstract class` when subclasses share workflow, `protected` hooks (`protected abstract createNotification()`), or instance fields (`NotificationFactory`).
 - **Constructor Config vs. Method Params (ISP):** Keep fixed per-instance config (`fromEmail`, API key) in the constructor of *only* the classes that need it; keep per-call data (`toUser`, `message`) in the interface method so channels like Push aren't forced to accept unused parameters.
+
+---
+
+## 7. C++ → Java LLD Syntax, Collections & Concurrency Cheat Sheet
+
+### 7.1 C++ STL → Java Collections (With Everyday Methods)
+
+| C++ STL | Java Equivalent | Import | Key Methods to Remember |
+| :--- | :--- | :--- | :--- |
+| `std::vector<T>` | `List<T> list = new ArrayList<>();` | `java.util.*` | `add(x)`, `get(i)`, `set(i, x)`, `remove(i)`, `size()`, `isEmpty()`, `List.copyOf(list)` |
+| `std::unordered_map<K,V>` | `Map<K,V> m = new HashMap<>();` | `java.util.*` | `put(k,v)`, `get(k)`, `getOrDefault(k, def)`, `containsKey(k)`, `remove(k)`, `entrySet()`, `Map.copyOf(m)` |
+| `std::map<K,V>` (sorted) | `NavigableMap<K,V> m = new TreeMap<>();` | `java.util.*` | Same + `firstKey()`, `lastKey()`, `floorKey(k)`, `ceilingKey(k)` |
+| Ordered map / LRU | `Map<K,V> m = new LinkedHashMap<>(16, 0.75f, true);` | `java.util.*` | Preserves insertion order (`false`) or access order (`true`); `entrySet().iterator().next()` = oldest |
+| Thread-safe map | `Map<K,V> m = new ConcurrentHashMap<>();` | `java.util.concurrent.*` | `putIfAbsent(k,v)`, `computeIfAbsent(k, x -> new ...)` (no `null` keys/values!) |
+| `std::unordered_set<T>` | `Set<T> s = new HashSet<>();` | `java.util.*` | `add(x)`, `contains(x)`, `remove(x)`, `Set.copyOf(s)` |
+| `std::queue` / `std::stack` | `Deque<T> q = new ArrayDeque<>();` | `java.util.*` | Queue: `offer(x)` / `poll()` / `peek()`; Stack: `push(x)` / `pop()` / `peek()` |
+| `std::priority_queue<T>` | `PriorityQueue<T> pq = new PriorityQueue<>(cmp);` | `java.util.*` | Min-heap by default! Max-heap: `new PriorityQueue<>(Comparator.reverseOrder())`; `offer()`, `poll()`, `peek()` |
+
+> **Java Generics Rule:** Collections only hold **objects**, never primitives — use wrapper types: `Integer`, `Long`, `Double`, `Boolean` (not `int`, `double`).
+
+### 7.2 Everyday C++ → Java Idioms
+
+| Concept | C++ | Java LLD Idiom |
+| :--- | :--- | :--- |
+| String / Object equality | `a == b` | **`a.equals(b)`** (`==` checks memory reference / same pointer!) |
+| Null + blank check | `s.empty()` | `if (s == null \|\| s.isBlank()) throw new IllegalArgumentException("...");` |
+| Non-null guard | `assert(ptr != nullptr)` | `Objects.requireNonNull(obj, "cannot be null");` |
+| Immutable value struct | `struct Point { const int x, y; };` | **`record Point(int x, int y) {}`** (auto `equals`, `hashCode`, `toString`, getters `p.x()`) |
+| `std::optional<T>` | `std::optional<string>` | `Optional<String>` (`Optional.of(v)`, `Optional.empty()`, `opt.orElse("def")`, `opt.orElseThrow()`) |
+| Read-only snapshot | `const map&` | **`Map.copyOf(map)`** / **`List.copyOf(list)`** (returns unmodifiable copy) |
+| Custom sort / comparator | `[](auto& a, auto& b){ return a.age < b.age; }` | `list.sort(Comparator.comparingInt(User::getAge))` or `(a, b) -> Integer.compare(a.age, b.age)` |
+| Map iteration | `for (auto& [k, v] : mp)` | `for (Map.Entry<K, V> e : mp.entrySet()) { e.getKey(); e.getValue(); }` or `mp.forEach((k, v) -> ...)` |
+
+### 7.3 Concurrency Quick Map (C++ → Java)
+
+| C++ | Java | LLD Use Case |
+| :--- | :--- | :--- |
+| `std::atomic<T*>` (acquire/release) | **`volatile`** | Visibility + stops instruction reordering (**DCL Singleton**, simple stop flag `volatile boolean running`). *Warning: C++ `volatile` ≠ Java `volatile`!* |
+| `std::atomic<int>` (`++`) | **`AtomicInteger` / `AtomicLong`** | Lock-free counters (`incrementAndGet()`, `compareAndSet(exp, upd)`) |
+| `std::mutex` + `std::lock_guard` | **`synchronized (lockObj) { ... }`** | Simple mutual exclusion (auto-releases lock even on exception) |
+| `std::unique_lock` / `try_lock` | **`ReentrantLock`** (`lock()` + `try { ... } finally { unlock(); }`) | Per-seat / per-user fine-grained locking, `tryLock(timeout)` |
+| `std::shared_mutex` | **`ReentrantReadWriteLock`** | Concurrent reads, exclusive writes (e.g., `LRU Cache`) |
+| `std::thread` + `join()` | `Thread t = new Thread(() -> ...); t.start(); t.join();` | Spawning threads in tests / `ExecutorService` thread pools in systems |
