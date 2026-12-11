@@ -93,6 +93,60 @@ Writing `new IllegalArgumentException("...")` only allocates an object — you *
 | Method / Field / Param | `camelCase` | `cardNumber`, `checkoutService` | `CardNumber`, `Name` |
 | Constant (`static final`) | `UPPER_SNAKE_CASE` | `MAX_RETRIES` | `maxRetries` |
 
+- **3-Rule LLD Naming Formula (for Interviews):**
+  1. **Interfaces & Pattern Roles = `<Domain><Role>`** (`StockSubject`, `StockObserver`, `RestockEvent`, `PaymentStrategy`, `NotificationFactory`) — tells the interviewer both the domain and the pattern in 2 words.
+  2. **Concrete Classes = `<Specific><Noun>`** (`ProductStock`, `EmailAlert`, `SmsAlert`, `PushAlert`) — never generic placeholders like `ChannelA` or `Impl1`.
+  3. **Methods = Action Verbs, Fields = Specific Nouns** (`subscribe`, `addStock`, `reduceStock`, `update`; `productName`, `stockCount`, `email`, `phoneNumber` — avoid vague names like `toUser`, `data`, or `flag`).
+
+### Standard `<Role>` Suffixes for LLD Interviews
+
+| `<Role>` Suffix | Meaning / Responsibility | Interview Examples |
+| :--- | :--- | :--- |
+| **`Strategy` / `Policy`** | Swappable algorithm or business rule | `PaymentStrategy`, `PricingPolicy`, `EvictionPolicy` |
+| **`Factory`** | Creates concrete objects cleanly | `NotificationFactory`, `ParkingSpotFactory` |
+| **`Builder`** | Step-by-step construction + validation | `HttpRequest.Builder`, `QueryBuilder` |
+| **`Subject` / `Publisher`** | Owns state & broadcasts changes (Observer) | `StockSubject`, `OrderEventPublisher` |
+| **`Observer` / `Listener`** | Reacts to broadcasted events (Observer) | `StockObserver`, `RestockListener` |
+| **`Event` / `Request` / `Config`** | Immutable data payload (often a `record`) | `RestockEvent`, `BookingRequest`, `AppConfig` |
+| **`Decorator`** | Wraps an object to stack extra behavior | `BeverageDecorator`, `LoggingDecorator` |
+| **`Adapter`** | Translates an incompatible 3rd-party API | `StripePaymentAdapter`, `LegacyLoggerAdapter` |
+| **`Facade`** | 1-click orchestrator over multiple subsystems | `OrderCheckoutFacade`, `BookingFacade` |
+| **`Command`** | Encapsulates an action (often with `undo()`) | `PlaceOrderCommand`, `LightOnCommand` |
+| **`State`** | Encapsulates mode/lifecycle-specific behavior | `VendingMachineState`, `OrderState` |
+| **`Handler` / `Filter`** | One step in a Chain of Responsibility | `AuthFilter`, `RateLimitHandler` |
+| **`Proxy`** | Controls access, caching, or lazy loading | `CachedServiceProxy`, `AuthServiceProxy` |
+| **`Service` / `Manager`** | Core business logic & workflow coordinator | `BookingService`, `InventoryManager` |
+| **`Repository` / `Store`** | In-memory or DB CRUD lookup layer | `UserRepository`, `TicketStore` |
+| **`Validator`** | Isolated input or business-rule checker | `PaymentValidator`, `BookingValidator` |
+
+```mermaid
+classDiagram
+    class Client
+    class Builder
+    class EventRequest["Event / Request / Config"] { <<immutable>> }
+    class ServiceFacade["Service / Manager / Facade"]
+    class Validator["Validator / Filter / Handler"]
+    class Strategy["Strategy / Policy / State"] { <<interface>> }
+    class Factory
+    class Subject["Subject / Publisher"] { <<interface>> }
+    class Repository["Repository / Store"]
+    class DecoratorProxy["Decorator / Proxy"]
+    class Adapter
+    class Observer["Observer / Listener"] { <<interface>> }
+
+    Client ..> ServiceFacade : calls (Dependency / USES-A)
+    Builder ..> EventRequest : creates (Dependency / USES-A)
+    ServiceFacade ..> EventRequest : uses (Dependency / USES-A)
+    ServiceFacade ..> Validator : validates via (Dependency / USES-A)
+    ServiceFacade --> Strategy : delegates (Association / HAS-A)
+    ServiceFacade ..> Factory : creates via (Dependency / USES-A)
+    ServiceFacade --> Subject : updates (Association / HAS-A)
+    ServiceFacade --> Repository : persists via (Association / HAS-A)
+    DecoratorProxy ..> Strategy : wraps (Dependency / USES-A)
+    Factory ..> Adapter : creates (Dependency / USES-A)
+    Subject o-- Observer : notifies (Aggregation / Weak HAS-A)
+```
+
 - **Fail-Fast `void` Setters:** Setters return **`void`**, not `boolean` — reject `null` or invalid input immediately with `IllegalArgumentException` (or `Objects.requireNonNull(...)`) so callers cannot silently ignore failures.
 - **Constructor Injection vs `null` Default:** Pass required dependencies in the constructor so objects start valid at birth, and add a setter only when runtime swapping is required.
 - **Stub External Gateways vs. Owned State:** Never hardcode fake balances for external systems. Say out loud: *"UPI/Card hit external bank gateways, so I'm logging a receipt here and would inject a gateway client in prod; our app owns `WalletPayment` balance, so I track and deduct it in memory."*
