@@ -10,7 +10,7 @@
 | 03 | [**Singleton**](./03-singleton/UML.md) | Creational | Thread-Safe `AppConfig` / `ConnectionPool` (DCL + Enum) |
 | 04 | [**Builder**](./04-builder/UML.md) | Creational | Immutable `HttpRequest` / Meal Builder with Validation |
 | 05 | [**Observer**](./05-observer/UML.md) | Behavioral | Stock Alert / "Notify Me" Restock System |
-| 06 | **Decorator** | Structural | Coffee / Pizza Billing with Stackable Add-ons |
+| 06 | [**Decorator**](./06-decorator/UML.md) | Structural | Coffee / Pizza Billing with Stackable Add-ons |
 | 07 | **Adapter** | Structural | Wrapping 3rd-Party Payment SDK behind clean interface |
 | 08 | **Facade** | Structural | 1-Click `OrderCheckoutFacade` Orchestrator |
 | 09 | **Command** | Behavioral | Smart Remote / Editor with `execute()` & `undo()` |

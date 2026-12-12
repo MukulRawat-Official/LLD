@@ -74,6 +74,9 @@ Writing `new IllegalArgumentException("...")` only allocates an object — you *
 - **Short-Circuit String Check (`||` stops at first `true`):** Check `s == null || s.isBlank()` first so subsequent `.contains(...)` or `.length()` calls never throw `NullPointerException`.
 - **Guard `.substring()` Slices:** Mention heavy regex/Luhn checks verbally in interviews, **but** guard `cardNumber.length() < 4` whenever code calls `.substring(length() - 4)` to prevent `StringIndexOutOfBoundsException`.
 - **`enum` in `switch` + `null` Guard:** Inside `switch (type)`, write `case EMAIL -> ...` (unqualified — `case MessageType.EMAIL` is a compile error); outside `switch`, always qualify (`MessageType.EMAIL`). Always guard `if (type == null)` before `switch` to avoid a raw `NullPointerException`.
+- **`static` Helpers Called From `main()`:** The JVM invokes `ClassName.main(args)` directly on the class without creating `new ClassName()`, so any helper called directly from `main()` must be `static` (like a standalone C++ function).
+- **`BigDecimal` for Exact Money:** `import java.math.BigDecimal;` — construct via `new BigDecimal("120.50")` or `BigDecimal.valueOf(120.50)` (never `new BigDecimal(0.1)`), arithmetic is immutable (`.add(...)`, `.subtract(...)`, `.multiply(...)`), and compare numeric values with `a.compareTo(b) == 0` (not `equals()`, which checks scale like `10.0` vs `10.00`).
+- **`private static final` for Immutable Constants:** Hoist fixed immutable values (`BigDecimal`, `String`) to `private static final` class constants (like C++ `static const`) so 1 shared instance is allocated once at class load instead of per method call/instance.
 
 ---
 
@@ -94,8 +97,9 @@ Writing `new IllegalArgumentException("...")` only allocates an object — you *
 | Constant (`static final`) | `UPPER_SNAKE_CASE` | `MAX_RETRIES` | `maxRetries` |
 
 - **3-Rule LLD Naming Formula (for Interviews):**
-  1. **Interfaces & Pattern Roles = `<Domain><Role>`** (`StockSubject`, `StockObserver`, `RestockEvent`, `PaymentStrategy`, `NotificationFactory`) — tells the interviewer both the domain and the pattern in 2 words.
-  2. **Concrete Classes = `<Specific><Noun>`** (`ProductStock`, `EmailAlert`, `SmsAlert`, `PushAlert`) — never generic placeholders like `ChannelA` or `Impl1`.
+  1. **Interfaces & Pattern Roles = `<Domain><Role>`** (`StockSubject`, `StockObserver`, `RestockEvent`, `PaymentStrategy`, `NotificationFactory`, `CoffeeDecorator`) — tells the interviewer both the domain and the pattern in 2 words.
+     - *Exception — Core Objects Being Created or Wrapped:* Use the **plain domain noun** (`Notification`, `Coffee` / `Beverage`, `DataSource`, `FileSystemNode`) — never `Interface`/`I` prefixes or GoF `Product`/`Component` suffixes (`CoffeeInterface`, `ICoffee`, `NotificationProduct`).
+  2. **Concrete Classes = `<Specific><Noun>`** (`ProductStock`, `EmailAlert`, `SmsAlert`, `PushAlert`, `Espresso`) — never generic placeholders like `ChannelA` or `Impl1`.
   3. **Methods = Action Verbs, Fields = Specific Nouns** (`subscribe`, `addStock`, `reduceStock`, `update`; `productName`, `stockCount`, `email`, `phoneNumber` — avoid vague names like `toUser`, `data`, or `flag`).
 
 ### Standard `<Role>` Suffixes for LLD Interviews
