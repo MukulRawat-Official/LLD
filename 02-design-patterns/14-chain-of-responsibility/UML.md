@@ -1,7 +1,7 @@
 # P14 — Chain of Responsibility Pattern: Lesson & UML
 
 > **Topic:** Behavioral Design Pattern — Chain of Responsibility *(Sequential Handler Pipeline & Delegation)*  
-> **Status:** `0. Definition & Standard UML` → `1. Problem Statement` → `2. Live Example UML (Pending)` → `3. Verified Sample Code (Pending)` → `4. Revision Takeaways (Pending)`
+> **Status:** `0. Definition & Standard UML` → `1. Problem Statement` → `2. Live Example UML` → `3. Verified Sample Code` → `4. Revision Takeaways`
 
 ---
 
@@ -129,16 +129,99 @@ An API gateway receives incoming requests and must push each request through an 
 
 ## 2. Live Example — UML Class Diagram
 
-_Pending — draw your UML first, then we will review & lock it here._
+```mermaid
+classDiagram
+    class UserRole {
+        <<enum>>
+        USER
+        ADMIN
+    }
+    class ApiRequest {
+        -authToken String
+        -clientId String
+        -role UserRole
+        -path String
+        +getAuthToken() String
+        +getClientId() String
+        +getRole() UserRole
+        +getPath() String
+    }
+    class RequestHandler {
+        <<interface>>
+        +setNext(next RequestHandler) RequestHandler
+        +handleRequest(req ApiRequest) void
+    }
+    class BaseHandler {
+        <<abstract>>
+        -next RequestHandler
+        +setNext(next RequestHandler) RequestHandler
+        #moveToNextHandler(req ApiRequest) void
+    }
+    class AuthHandler {
+        +AuthHandler()
+        +handleRequest(req ApiRequest) void
+    }
+    class RateLimitHandler {
+        -maxRequests int
+        -requestCounts Map~String, Integer~
+        +RateLimitHandler(maxRequests int)
+        +handleRequest(req ApiRequest) void
+    }
+    class RoleAuthHandler {
+        +RoleAuthHandler()
+        +handleRequest(req ApiRequest) void
+    }
+
+    ApiRequest --> UserRole : Association (HAS-A)
+    RequestHandler ..> ApiRequest : Dependency (USES-A)
+    RequestHandler <|.. BaseHandler : Realization (implements)
+    BaseHandler o-- RequestHandler : Aggregation (Weak HAS-A)
+    BaseHandler <|-- AuthHandler : Inheritance (extends)
+    BaseHandler <|-- RateLimitHandler : Inheritance (extends)
+    BaseHandler <|-- RoleAuthHandler : Inheritance (extends)
+```
+
+**Design Notes:**
+- **Fluent Chaining (`setNext`):** `BaseHandler.setNext(next)` stores `this.next = next` and returns `next`, letting callers wire or reorder any pipeline via `head.setNext(stage2).setNext(stage3)`.
+- **Single-Call Domino Flow:** The caller invokes `head.handleRequest(req)` only **once** per request; each passing handler internally calls `moveToNextHandler(req)` (`if (next != null) next.handleRequest(req);`), triggering downstream stages automatically like dominoes without `main` ever calling later handlers manually.
+- **Short-Circuit Fail-Fast:** Any failing handler throws immediately (e.g., `SecurityException`) *before* calling `moveToNextHandler(req)`, so downstream handlers (and `RateLimitHandler` counters) are never touched.
+- **Safe Chain Termination:** `BaseHandler.moveToNextHandler(req)` checks `if (next != null) next.handleRequest(req)` so reaching the end of the pipeline finishes cleanly with zero NPE.
+- **Stateful Per-Client Tracking:** `RateLimitHandler` encapsulates `maxRequests` and `requestCounts` (`Map<String, Integer>`) inside its own class, keeping `ApiRequest` clean.
+- **Zero-Edit OCP Extensibility:** Adding a new stage (e.g., `IpAllowlistHandler`) requires only extending `BaseHandler` and plugging it into `setNext(...)` — zero edits to existing handlers.
 
 ---
 
 ## 3. Live Example — Sample Java Code
 
-_Pending — after UML is locked and your Java implementation compiles & passes review._
+**Verified Source:** [ChainOfResponsibilityDemo.java](./ChainOfResponsibilityDemo.java) *(compiled with `javac` & verified all 5 test cases with `java -ea`)*
+
+**Core Wiring Snapshot:**
+```java
+abstract class BaseRequestHandler implements RequestHandler {
+    private RequestHandler nextHandler;
+
+    @Override
+    public RequestHandler setNext(RequestHandler handler) {
+        this.nextHandler = handler;
+        return handler; // return next so fluent .setNext(...) links tail-to-tail
+    }
+
+    protected void moveToNextHandler(ApiRequest request) {
+        if (this.nextHandler != null) this.nextHandler.resolveRequest(request);
+    }
+}
+
+// Single-call domino pipeline wiring in main:
+RequestHandler pipeline = new AuthHandler();
+pipeline.setNext(new RateLimitHandler(2)).setNext(new RoleAuthHandler());
+pipeline.resolveRequest(new ApiRequest("client-1", "/orders", "Bearer tok-1", UserRole.USER));
+```
 
 ---
 
 ## 4. Revision Takeaways
 
-_Pending — locked after code review._
+- **Recognition Trigger:** Use Chain of Responsibility when a request must pass through **sequential checks or fallback levels** (`Auth → RateLimit → Role`, ATM notes, support escalation) where stages can be added, skipped, or reordered at runtime.
+- **Design Trap:** Returning `this` instead of `next` in `setNext` (overwrites the head's `next` and drops middle stages!), forgetting `moveToNextHandler(req)` inside a passing handler, or omitting `if (nextHandler != null)` at the tail.
+- **Vs. Confused Pattern:** **State (P15)** bakes transitions inside states for a long-lived lifecycle; **Chain of Responsibility (P14)** wires stages externally at runtime so one request cascades through a pipeline in a single call.
+- **OCP Follow-Up:** Adding `IpAllowlistHandler` or `SchemaValidationHandler` means extending `BaseRequestHandler` and plugging it into `setNext(...)` — zero edits to existing handlers.
