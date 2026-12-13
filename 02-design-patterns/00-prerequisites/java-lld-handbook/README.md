@@ -157,6 +157,7 @@ classDiagram
 - **Catch Specific Exceptions in Fallbacks:** Catch `IllegalStateException` (business failure → switch payment method), not broad `Exception`.
 - **`interface` vs. `abstract class`:** Use `interface` for a pure contract (`Notification`, `PaymentStrategy`); use `abstract class` when subclasses share workflow, `protected` hooks (`protected abstract createNotification()`), or instance fields (`NotificationFactory`).
 - **Constructor Config vs. Method Params (ISP):** Keep fixed per-instance config (`fromEmail`, API key) in the constructor of *only* the classes that need it; keep per-call data (`toUser`, `message`) in the interface method so channels like Push aren't forced to accept unused parameters.
+- **45-Min Interview Time-Saving Rule (Skip Boilerplate, Keep Invariants):** You can skip repetitive `null`/blank DTO checks verbally (*"Assuming validated input; I'd add `Objects.requireNonNull` in prod"*), **but always keep** domain/state invariants (`IllegalStateException`), encapsulation (package-private `setState`, `private` fields), and per-entity concurrency locks.
 
 ---
 
@@ -189,6 +190,7 @@ classDiagram
 | Read-only snapshot | `const map&` | **`Map.copyOf(map)`** / **`List.copyOf(list)`** (returns unmodifiable copy) |
 | Custom sort / comparator | `[](auto& a, auto& b){ return a.age < b.age; }` | `list.sort(Comparator.comparingInt(User::getAge))` or `(a, b) -> Integer.compare(a.age, b.age)` |
 | Map iteration | `for (auto& [k, v] : mp)` | `for (Map.Entry<K, V> e : mp.entrySet()) { e.getKey(); e.getValue(); }` or `mp.forEach((k, v) -> ...)` |
+| Method reference (deferred call) | `[&]{ obj.fn(); }` | **`obj::method`** (shorthand for `() -> obj.method()`; passes a reference without invoking it yet — e.g. `assertThrows(o1::ship)` via `Runnable`) |
 
 ### 7.3 Concurrency Quick Map (C++ → Java)
 

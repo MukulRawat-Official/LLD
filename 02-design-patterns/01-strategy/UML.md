@@ -69,6 +69,12 @@ class Navigator {                                  // [Context]
     void setStrategy(RouteStrategy s) { this.strategy = s; }
     void navigate(String from, String to) { strategy.buildRoute(from, to); }
 }
+
+// Client usage (what happens behind the scenes):
+Navigator nav = new Navigator(new FastestRoute()); // injects [ConcreteStrategyA]
+nav.navigate("Delhi", "Agra");                     // delegates -> FastestRoute.buildRoute() -> "Highway route"
+nav.setStrategy((a, b) -> System.out.println("Scenic route")); // swaps strategy at runtime (zero edits to Navigator)
+nav.navigate("Delhi", "Agra");                     // SAME call -> prints "Scenic route"
 ```
 
 ---

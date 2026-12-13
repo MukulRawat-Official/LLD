@@ -18,8 +18,8 @@
 | 11 | **Iterator** | Behavioral | Custom Playlist / Paginated Feed Traversal |
 | 12 | **Composite** | Structural | Recursive File & Folder System (`getSize()`, `ls()`) |
 | 13 | **Proxy** | Structural | Role-Checked & Cached Service Proxy |
-| 14 | **Chain of Responsibility** | Behavioral | Logger Levels / ATM Cash Dispenser / Auth Filters |
-| 15 | **State** | Behavioral | Vending Machine / Order Lifecycle State Machine |
+| 14 | [**Chain of Responsibility**](./14-chain-of-responsibility/UML.md) | Behavioral | API Request Security & Validation Pipeline |
+| 15 | [**State**](./15-state/UML.md) | Behavioral | E-Commerce Order Lifecycle State Machine |
 | 16 | **Bridge** | Structural | Notification Type × Delivery Channel |
 
 ## UML Arrow Cheat Sheet (Mermaid `classDiagram`)

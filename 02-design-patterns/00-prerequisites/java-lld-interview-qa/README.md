@@ -94,3 +94,18 @@ public int hashCode() {
 | **`ConcurrentHashMap.newKeySet()`** | Striped concurrent hash table | **O(1)** avg | Unpredictable (thread-safe) | **No** | `hashCode()` + `equals()` | Multi-threaded LLD systems (concurrent subscribers, active locks/sessions) |
 
 > **1-Line Interview Answer:** *"Use `HashSet` for pure O(1) dedup, **`LinkedHashSet`** when you want O(1) dedup **plus FIFO traversal order** (like Observer subscribers), `TreeSet` when you need sorted/range queries (`floor`/`ceiling`), and `ConcurrentHashMap.newKeySet()` for thread-safe concurrent sets."*
+
+---
+
+## Q4. What is a Java Method Reference (`obj::method`) vs. a Lambda (`() -> obj.method()`)?
+
+A **method reference (`::`)** is concise syntax for a lambda that simply calls one existing method without transforming its arguments. It passes a **reference to the method without executing it yet** — the receiver decides *when* to invoke it.
+
+| Form | Method Reference | Equivalent Lambda | Common LLD Use |
+| :--- | :--- | :--- | :--- |
+| **Bound instance method** | `o1::ship` | `() -> o1.ship()` | Passing deferred actions to `Runnable` test helpers (`assertIllegalState(o1::ship, ...)`) |
+| **Unbound instance method** | `User::getAge` | `u -> u.getAge()` | Sorting (`Comparator.comparingInt(User::getAge)`) & stream mapping |
+| **Static method** | `Integer::parseInt` | `s -> Integer.parseInt(s)` | Parsing / mapping pipelines |
+| **Constructor reference** | `ArrayList::new` | `() -> new ArrayList<>()` | Factory suppliers & `computeIfAbsent` |
+
+> **1-Line Interview Answer:** *"A method reference like `o1::ship` is identical to `() -> o1.ship()` — it packages a call as a functional interface (like `Runnable`) without running it immediately, so a helper or scheduler can invoke it later via `action.run()`."*

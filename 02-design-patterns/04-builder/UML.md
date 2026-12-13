@@ -160,6 +160,10 @@ class HouseDirector {                                               // [Director
     HouseDirector(HouseBuilder b) { this.builder = b; }
     public House construct() { return builder.walls().roof().build(); }
 }
+
+// Client usage (what happens behind the scenes):
+HouseDirector director = new HouseDirector(new WoodenHouseBuilder()); // injects [ConcreteBuilder]
+House cabin = director.construct();                                   // runs walls() -> roof() -> build() -> Wooden House
 ```
 
 ---

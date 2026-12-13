@@ -91,6 +91,12 @@ class WeatherStation implements WeatherSource {                       // [Concre
 class PhoneDisplay implements WeatherDisplay {                        // [ConcreteObserver] implements [Observer]
     public void update(double tempC) { System.out.println("Phone: " + tempC + "C"); }
 }
+
+// Client usage (what happens behind the scenes):
+WeatherStation station = new WeatherStation();     // [ConcreteSubject]
+WeatherDisplay phone = new PhoneDisplay();         // [ConcreteObserver]
+station.attach(phone);                             // subscribes phone
+station.setTemp(28.5);                             // updates temp -> auto-calls phone.update(28.5) -> "Phone: 28.5C"
 ```
 
 ---
