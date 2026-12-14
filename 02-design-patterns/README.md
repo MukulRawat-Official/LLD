@@ -16,7 +16,7 @@
 | 09 | **Command** | Behavioral | Smart Remote / Editor with `execute()` & `undo()` |
 | 10 | **Template Method** | Behavioral | Standardized Settlement / Data Export Pipeline |
 | 11 | **Iterator** | Behavioral | Custom Playlist / Paginated Feed Traversal |
-| 12 | **Composite** | Structural | Recursive File & Folder System (`getSize()`, `ls()`) |
+| 12 | [**Composite**](./12-composite/UML.md) | Structural | Recursive File & Folder System (`getSize()`, `ls()`) |
 | 13 | **Proxy** | Structural | Role-Checked & Cached Service Proxy |
 | 14 | [**Chain of Responsibility**](./14-chain-of-responsibility/UML.md) | Behavioral | API Request Security & Validation Pipeline |
 | 15 | [**State**](./15-state/UML.md) | Behavioral | E-Commerce Order Lifecycle State Machine |
