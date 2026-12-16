@@ -21,15 +21,6 @@
 | **2. Classic GoF Director Builder** | `Builder` interface + `ConcreteBuilder`s + `Director` that executes the same build recipe in a fixed order | When the **same construction recipe** must produce different representations (`HouseBuilder` → `WoodenHouse` / `GlassHouse`, `ReportBuilder` → `Pdf` / `Html`) |
 | **3. Step Builder** *(Staged Interfaces)* | Chain of interfaces (`Step1` → `Step2` → `BuildStep`); each required method returns the *next* interface, so `.build()` is only callable at the end | **Compile-time safety** when there are 3+ required fields or strict step ordering and you want the compiler (not a runtime check) to enforce every mandatory step |
 
-**Core Participants:**
-- **`Product`:** The final complex (ideally **immutable**) object with `private final` fields and a `private` constructor.
-- **`Builder`:**
-  - *Fluent style:* `public static class Builder` nested inside `Product` holding temporary mutable fields, fluent methods (`return this`), and `build()`.
-  - *GoF style:* `<<interface>> Builder` declaring each construction step (`buildPartA()`, `buildPartB()`, `build()`).
-  - *Step style:* Sequence of small interfaces (`Step1`, `Step2`, `BuildStep`) all implemented by one private/nested builder class.
-- **`ConcreteBuilder`** *(GoF only)*: Implements the `Builder` steps for one specific representation and assembles the `Product`.
-- **`Director`** *(GoF, optional)*: Holds a `Builder` reference (`Aggregation`) and executes build steps in a predefined recipe order.
-
 **When to use:**
 - **Static Nested Fluent Builder (Effective Java):**
   - **When:** A class has **many optional parameters** (4+), where overloading constructors creates an unreadable "telescoping constructor" chain (`new Req(url, "GET", null, null, 3000, true)`), OR you want an **immutable** object whose fields must be validated together before the object ever exists.
@@ -40,10 +31,6 @@
 - **Step Builder (Staged Builder):**
   - **When:** An object has **several mandatory fields** that must be provided in a guided order, and you want IDE autocomplete + the compiler to make forgetting a required field impossible *(accepting extra interface boilerplate)*.
   - **Example:** `Email.builder().to("a@b.com").subject("Hi").body("...").build()`, or multi-stage `Order` / `Pipeline` builders.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility Principle — *One class, one reason to change*):** The `Builder` owns staging, defaults, and construction validation; the `Product` owns only its immutable domain state and behavior.
-- **OCP (Open/Closed Principle — *Open for extension, closed for modification*):** In the GoF variant, adding a new representation means adding a new `ConcreteBuilder` without touching `Director`. In the Fluent variant, adding a new optional field with a default does not break existing callers.
 
 ---
 
@@ -80,6 +67,15 @@ classDiagram
 - **`Client ╌╌> Product.Builder` (Dependency — USES-A):** `Client` instantiates `new Product.Builder(required)`, chains optional methods, and calls `.build()`.
 - **`Product.Builder ╌╌> Product` (Dependency — USES-A):** Inside `build()`, `Builder` validates all invariants and invokes `Product`'s `private` constructor (`new Product(this)`).
 - **`Client ╌╌> Product` (Dependency — USES-A):** `Client` receives and uses the finished immutable `Product` without ever being able to call `new Product(...)` directly.
+
+**Core Participants:**
+- **`Product`:** The final complex (ideally **immutable**) object with `private final` fields and a `private` constructor.
+- **`Builder`:**
+  - *Fluent style:* `public static class Builder` nested inside `Product` holding temporary mutable fields, fluent methods (`return this`), and `build()`.
+  - *GoF style:* `<<interface>> Builder` declaring each construction step (`buildPartA()`, `buildPartB()`, `build()`).
+  - *Step style:* Sequence of small interfaces (`Step1`, `Step2`, `BuildStep`) all implemented by one private/nested builder class.
+- **`ConcreteBuilder`** *(GoF only)*: Implements the `Builder` steps for one specific representation and assembles the `Product`.
+- **`Director`** *(GoF, optional)*: Holds a `Builder` reference (`Aggregation`) and executes build steps in a predefined recipe order.
 
 ```java
 class Computer {                                                    // [Product] (immutable)

@@ -11,7 +11,7 @@
 
 **Definition:** Define a one-to-many dependency between objects so that when one object (the **Subject / Publisher**) changes state, all registered dependents (**Observers / Subscribers**) are notified automatically without the Subject knowing their concrete classes.
 
-> **Mental Model (How to Think):** Think of a **YouTube channel or newsletter**. Instead of subscribers constantly polling *"Anything new yet?"*, the channel (`Subject`) keeps a list of subscriber contracts (`Observer`) and broadcasts an update whenever a meaningful event happens — subscribers can join or leave at runtime, and the channel never cares *how* each subscriber reacts.
+> **Mental Model (How to Think):** In Observer, we focus on **one-to-many event broadcasting**. A `Subject` holds a `List<Observer>` (`HAS-A` Aggregation — **Shape A**), and whenever its state changes it loops over that list and pushes an event to `observer.update(event)` — subscribers can attach or detach at runtime while `Subject` never knows their concrete classes.
 
 ### Push vs. Pull Variants
 
@@ -20,21 +20,10 @@
 | **1. Push Model** *(Most Common in Java)* | `Subject` pushes the changed data / immutable event snapshot directly in `update(EventData data)` | **Best decoupling** — Observers don't hold a reference back to `ConcreteSubject`; ideal when every subscriber needs the same event payload (alerts, stock ticks, order events). |
 | **2. Pull Model** | `Subject` calls `update(Subject s)` (or `update()`), and each `ConcreteObserver` pulls only the specific getters it cares about | Useful when Observers need different slices of a large state object, but couples Observers to the `Subject`'s getter API. |
 
-**Core Participants:**
-- **`Subject` (`<<interface>>`):** Declares subscription lifecycle methods (`attach(Observer)`, `detach(Observer)`) and broadcast (`notifyObservers()`). *(Interview naming tip: GoF calls it "Subject" = the thing being watched, like a subject under a microscope; modern Java synonyms **`Observable`** or **`Publisher`** are equally accepted — paired with **`Observer`**, **`Subscriber`**, or **`Listener`**.)*
-- **`ConcreteSubject`:** Owns the domain state, holds the registered `Observer` collection (`Aggregation — Weak HAS-A`), and calls `notifyObservers()` whenever a relevant state change occurs.
-- **`Observer` (`<<interface>>`):** Declares the single callback contract (`update(...)`) that every subscriber must implement. *(Also called `Subscriber` or `Listener`.)*
-- **`ConcreteObserverA` / `ConcreteObserverB`:** Implement `Observer` with independent reaction logic (sending alerts, updating a UI, logging) without knowing about each other.
-
 **When to use:**
 - **When:** A state change in one object must trigger updates in an **unknown or dynamic number of other objects**, and you want listeners to subscribe/unsubscribe at runtime without hardcoding calls inside the state owner.
   - **Example:** Stock price tickers, weather station displays, UI click listeners, YouTube channel notifications, e-commerce "Notify Me" restock alerts.
 - **When NOT to use:** Only one fixed consumer exists that will never vary (a direct call is simpler), or when subscribers strictly depend on running in a specific order relative to one another.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility Principle — *One class, one reason to change*):** `ConcreteSubject` owns its state and subscriber list; each `ConcreteObserver` owns only its own reaction logic.
-- **OCP (Open/Closed Principle — *Open for extension, closed for modification*):** Adding a new subscriber type means writing a new `Observer` implementation and calling `attach()` — zero edits to `ConcreteSubject`.
-- **DIP (Dependency Inversion Principle — *Depend on abstractions, not concretions*):** `ConcreteSubject` depends only on the `Observer` interface, never on concrete subscriber classes.
 
 ### Standard GoF Observer UML
 
@@ -75,6 +64,12 @@ classDiagram
 - **`Subject ◁╌╌ ConcreteSubject` (Realization — IS-A / implements):** `ConcreteSubject` implements the subscription and notification contract defined by `Subject`.
 - **`ConcreteSubject ◇── Observer` (Aggregation — Weak HAS-A):** `ConcreteSubject` holds a collection (`0..*`) of externally created `Observer` references — observers can be attached/detached independently and outlive the subject.
 - **`Observer ◁╌╌ ConcreteObserverA / ConcreteObserverB` (Realization — IS-A / implements):** Each concrete subscriber implements `update(...)` with its own reaction logic.
+
+**Core Participants:**
+- **`Subject` (`<<interface>>`):** Declares subscription lifecycle methods (`attach(Observer)`, `detach(Observer)`) and broadcast (`notifyObservers()`). *(Also called `Observable` or `Publisher` in modern Java.)*
+- **`ConcreteSubject`:** Owns the domain state, holds the registered `Observer` collection (`Aggregation — Weak HAS-A`), and calls `notifyObservers()` whenever a relevant state change occurs.
+- **`Observer` (`<<interface>>`):** Declares the single callback contract (`update(...)`) that every subscriber must implement. *(Also called `Subscriber` or `Listener`.)*
+- **`ConcreteObserverA` / `ConcreteObserverB`:** Implement `Observer` with independent reaction logic (sending alerts, updating a UI, logging) without knowing about each other.
 
 ```java
 interface WeatherDisplay { void update(double tempC); }               // [Observer]

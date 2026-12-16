@@ -11,9 +11,9 @@
 | 04 | [**Builder**](./04-builder/UML.md) | Creational | Immutable `HttpRequest` / Meal Builder with Validation |
 | 05 | [**Observer**](./05-observer/UML.md) | Behavioral | Stock Alert / "Notify Me" Restock System |
 | 06 | [**Decorator**](./06-decorator/UML.md) | Structural | Coffee / Pizza Billing with Stackable Add-ons |
-| 07 | **Adapter** | Structural | Wrapping 3rd-Party Payment SDK behind clean interface |
-| 08 | **Facade** | Structural | 1-Click `OrderCheckoutFacade` Orchestrator |
-| 09 | **Command** | Behavioral | Smart Remote / Editor with `execute()` & `undo()` |
+| 07 | [**Adapter**](./07-adapter/UML.md) | Structural | Wrapping 3rd-Party Payment SDK behind clean interface |
+| 08 | [**Facade**](./08-facade/UML.md) | Structural | 1-Click `OrderCheckoutFacade` Orchestrator |
+| 09 | [**Command**](./09-command/UML.md) | Behavioral | Smart Remote / Editor with `execute()` & `undo()` |
 | 10 | **Template Method** | Behavioral | Standardized Settlement / Data Export Pipeline |
 | 11 | **Iterator** | Behavioral | Custom Playlist / Paginated Feed Traversal |
 | 12 | [**Composite**](./12-composite/UML.md) | Structural | Recursive File & Folder System (`getSize()`, `ls()`) |

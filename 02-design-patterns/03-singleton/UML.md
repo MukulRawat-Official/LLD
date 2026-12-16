@@ -22,18 +22,9 @@
 | **3. Bill Pugh (Static Inner Class)** | Inner `static class Holder { static final S INSTANCE = new S(); }` | Clean lazy init without `synchronized` overhead (JVM loads inner class only when `getInstance()` is called) |
 | **4. `enum` Singleton** *(Effective Java)* | `enum Config { INSTANCE; ... }` | **Simplest & safest** — thread-safe by JVM, immune to reflection and serialization hacks (but cannot be lazy or extend a class) |
 
-**Core Participants:**
-- **`Singleton`:**
-  - `private static volatile Singleton instance;` — holds the single shared instance inside the class itself (`HAS-A` self-reference).
-  - `private Singleton()` — blocks any external class from calling `new Singleton()`.
-  - `public static Singleton getInstance()` — global access door creating/returning that single instance.
-
 **When to use:**
 - **When:** Exactly **one** shared coordinator must exist across the whole app (creating duplicates would waste resources or cause conflicting state).
   - **Example:** `AppConfig`, `Logger`, `DatabaseConnectionPool`, or an in-memory `MetricsRegistry`.
-
-**SOLID & Interview Trade-Offs:**
-- **SRP Caution:** A Singleton manages **both** its business logic and its own lifecycle (creating/caching itself). In large apps, overusing Singletons hides dependencies as global state and makes unit testing harder — prefer passing the instance via Dependency Injection when you can, and reserve Singleton for truly app-wide shared resources.
 
 ```mermaid
 classDiagram
@@ -54,6 +45,12 @@ classDiagram
 **Arrows in Singleton:**
 - **`Client ╌╌> Singleton` (Dependency — USES-A):** `Client` calls `Singleton.getInstance()` inside a method without necessarily owning its creation (`new` is blocked).
 - **`Singleton ──> Singleton` (Association — HAS-A / static self-reference):** The class holds its own single instance in a `private static` field *(plain Association, **no diamond** — diamonds are only for Whole–Part relationships, not a class referencing itself)*.
+
+**Core Participants:**
+- **`Singleton`:**
+  - `private static volatile Singleton instance;` — holds the single shared instance inside the class itself (`HAS-A` self-reference).
+  - `private Singleton()` — blocks any external class from calling `new Singleton()`.
+  - `public static Singleton getInstance()` — global access door creating/returning that single instance.
 
 ```java
 class PrinterSpooler {                                             // [Singleton]

@@ -11,24 +11,12 @@
 
 **Definition:** Attach additional responsibilities to an object dynamically by placing it inside wrapper objects (**Decorators**) that implement the same interface as the wrapped object, providing a flexible alternative to subclassing for extending functionality.
 
-> **Mental Model (How to Think):** Think of **layering winter clothes** (t-shirt → sweater → raincoat) or **Russian nesting dolls**. At every layer you are still a `Person` (`IS-A`), and each outer layer wraps the layer inside it (`HAS-A`), delegating the core action inward while adding its own extra behavior before or after — with zero subclass explosion.
-
-**Core Participants:**
-- **`Component` (`<<interface>>`):** Declares the common contract shared by both plain objects and wrapped objects, so callers treat them identically.
-- **`ConcreteComponent`:** The core base object that implements default behavior before any wrappers are stacked on top.
-- **`BaseDecorator` (`<<abstract>>`):** Both **implements `Component`** (`IS-A`) and **holds a reference to a wrapped `Component`** (`Aggregation — Weak HAS-A`), forwarding calls to `wrappee` by default so subclasses stay focused on their own enhancement.
-- **`ConcreteDecoratorA` / `ConcreteDecoratorB`:** Extend `BaseDecorator` and override `execute()` to add extra behavior before or after delegating to the wrapped `Component`.
+> **Mental Model (How to Think):** In Decorator, we **stack optional behavior at runtime by wrapping**. `BaseDecorator` both implements `Component` (`IS-A`) and holds one inner `Component` (`HAS-A` — **Shape B**): every `ConcreteDecorator` delegates to its wrapped `Component` and adds its own behavior before or after, with zero subclass explosion.
 
 **When to use:**
 - **When:** You need to add **optional, mix-and-match, or stackable behaviors** to individual objects at runtime, and creating subclasses for every combination would cause a **class explosion** ($2^N$ subclasses for $N$ optional features).
   - **Example:** Java I/O streams (`new BufferedInputStream(new GZIPInputStream(new FileInputStream(...)))`), HTTP request/response wrappers (logging + auth + compression), UI border/scrollbar wrappers, and customizable billing add-ons.
 - **When NOT to use:** You need to remove a specific layer from the *middle* of a wrapper chain at runtime, or there are only 1–2 fixed variations where a simple constructor parameter is cleaner.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility Principle — *One class, one reason to change*):** Each `ConcreteDecorator` owns one small enhancement instead of cramming every feature flag into one bloated class.
-- **OCP (Open/Closed Principle — *Open for extension, closed for modification*):** Adding a new capability means adding a new `ConcreteDecorator` subclass — zero edits to `ConcreteComponent` or existing decorators.
-- **LSP (Liskov Substitution Principle — *Subtypes must be substitutable for their base type*):** Because every decorator implements `Component`, a 4-layer wrapped object can be passed anywhere a plain `Component` is expected.
-- **DIP (Dependency Inversion Principle — *Depend on abstractions, not concretions*):** `BaseDecorator` wraps the `Component` interface (not `ConcreteComponent`), which is what lets decorators wrap *other* decorators recursively.
 
 ### Standard GoF Decorator UML
 
@@ -67,6 +55,12 @@ classDiagram
 - **`Component ◁╌╌ BaseDecorator` (Realization — IS-A / implements):** The wrapper *also* implements `Component`, so callers and outer decorators can treat it just like a base object.
 - **`BaseDecorator ◇── Component` (Aggregation — Weak HAS-A):** `BaseDecorator` wraps an externally passed `Component` reference (which can be a `ConcreteComponent` or another `BaseDecorator`). Having **both** `IS-A` and `HAS-A` toward `Component` is the signature of Decorator.
 - **`BaseDecorator ◁── ConcreteDecoratorA / ConcreteDecoratorB` (Inheritance — IS-A / extends):** Each concrete wrapper inherits the `wrappee` field and adds its own behavior around delegation.
+
+**Core Participants:**
+- **`Component` (`<<interface>>`):** Declares the common contract shared by both plain objects and wrapped objects, so callers treat them identically.
+- **`ConcreteComponent`:** The core base object that implements default behavior before any wrappers are stacked on top.
+- **`BaseDecorator` (`<<abstract>>`):** Both **implements `Component`** (`IS-A`) and **holds a reference to a wrapped `Component`** (`Aggregation — Weak HAS-A`), forwarding calls to `wrappee` by default so subclasses stay focused on their own enhancement.
+- **`ConcreteDecoratorA` / `ConcreteDecoratorB`:** Extend `BaseDecorator` and override `execute()` to add extra behavior before or after delegating to the wrapped `Component`.
 
 ```java
 interface DataSource { void write(String data); String read(); }      // [Component]

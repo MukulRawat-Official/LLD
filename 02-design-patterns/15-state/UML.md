@@ -20,20 +20,10 @@
 
 *Note:* If concrete state classes hold **no per-instance mutable fields**, they can be shared safely as stateless singletons/constants (or instantiated freshly per transition when clarity matters).
 
-**Core Participants:**
-- **`Context`:** Maintains a reference to the current `State` (`Aggregation — Weak HAS-A`), delegates incoming client requests to it, and exposes a controlled transition method (`changeState(State)`) so states can swap the active stage.
-- **`State` (`<<interface>>`):** Declares the common action contract shared by all concrete lifecycle stages (`handle(Context)` or domain action methods).
-- **`ConcreteStateA` / `ConcreteStateB`:** Implement `State` to encode stage-specific behavior, reject invalid actions for that stage, and trigger valid transitions on the `Context`.
-
 **When to use:**
 - **When:** An entity moves through distinct lifecycle stages where **the same action behaves differently (or becomes illegal)** depending on the current stage, and `if/else` or `switch` statements over a status enum are duplicated across multiple methods.
   - **Example:** Vending machines (`Idle -> HasMoney -> Dispensing`), e-commerce order lifecycles, document review pipelines (`Draft -> Moderation -> Published`), ATM card/PIN sessions, and network connection states.
 - **When NOT to use:** An entity has only 2–3 simple status flags with trivial behavior, or transitions rarely carry distinct logic — a plain `enum` is cleaner and avoids extra classes.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility Principle — *One class, one reason to change*):** Each `ConcreteState` owns the rules and transitions of one lifecycle stage instead of stuffing every stage's logic into `Context`.
-- **OCP (Open/Closed Principle — *Open for extension, closed for modification*):** Adding a new stage means creating a new `ConcreteState` implementation rather than editing `switch` blocks across every method in `Context`.
-- **DIP (Dependency Inversion Principle — *Depend on abstractions, not concretions*):** `Context` talks only to the `State` interface, never hardcoding concrete stage logic inside its action methods.
 
 ### Standard GoF State UML
 
@@ -66,6 +56,11 @@ classDiagram
 - **`Context ◇── State` (Aggregation — Weak HAS-A):** `Context` holds a swappable `currentState` reference and delegates client requests to it.
 - **`State ◁╌╌ ConcreteStateA / ConcreteStateB` (Realization — IS-A / implements):** Each concrete stage implements the shared `State` contract so `Context` can swap them polymorphically.
 - **`ConcreteStateA / ConcreteStateB ╌╌> Context` (Dependency — USES-A):** Each state receives `Context` in `handle(ctx)` so it can read context data or call `ctx.changeState(nextState)` to advance the lifecycle.
+
+**Core Participants:**
+- **`Context`:** Maintains a reference to the current `State` (`Aggregation — Weak HAS-A`), delegates incoming client requests to it, and exposes a controlled transition method (`changeState(State)`) so states can swap the active stage.
+- **`State` (`<<interface>>`):** Declares the common action contract shared by all concrete lifecycle stages (`handle(Context)` or domain action methods).
+- **`ConcreteStateA` / `ConcreteStateB`:** Implement `State` to encode stage-specific behavior, reject invalid actions for that stage, and trigger valid transitions on the `Context`.
 
 ```java
 interface PlayerState { void pressPlay(AudioPlayer p); }           // [State]

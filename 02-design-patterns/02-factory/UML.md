@@ -21,12 +21,6 @@
 | **2. Factory Method** *(GoF)* | Abstract `Factory` *(also called `Creator` in textbooks)* declares `createProduct()`; each `ConcreteFactory` overrides it | **True OCP** — adding a new product means adding a new factory subclass, zero edits to existing code |
 | **3. Abstract Factory** *(GoF)* | An interface creates a **family** of related products (`Button` + `Checkbox` for Win/Mac) | Ensures compatible product families are swapped together |
 
-**Core Participants (Factory Method):**
-- **`Product` (`interface`):** Common contract shared by all objects the factory creates.
-- **`ConcreteProductA / B`:** Specific product implementations.
-- **`Factory` (`abstract class`, *also called `Creator` in textbooks*):** Declares the `createProduct()` factory method and contains core workflow logic (`execute()`) that uses `Product`.
-- **`ConcreteFactoryA / B`:** Overrides `createProduct()` to instantiate and return a specific `ConcreteProduct`.
-
 **When to use (By Variant):**
 - **Simple Factory** *(single concrete factory class using a `switch` / `if-else`)*
   - **When:** You have a small, fixed list of object types and want one helper class to decide which concrete class to create (using an `if-else` / `switch` that calls `new Car()`, `new Bike()`, etc.), so the rest of your code doesn't repeat that object-creation logic.
@@ -37,11 +31,6 @@
 - **Abstract Factory** *(Factory interface for product families)*
   - **When:** You must create **families of related products that belong together** so mismatched variants can never be mixed.
   - **Example:** `WindowsUIFactory` creates `WindowsButton + WindowsCheckbox` vs `MacUIFactory` creates `MacButton + MacCheckbox`.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility):** *One class, one reason to change* — object creation logic is isolated from business workflow logic.
-- **OCP (Open/Closed):** *Open for extension, closed for modification* — with Factory Method, adding a new product requires adding a subclass, not modifying `Factory`.
-- **DIP (Dependency Inversion):** *Depend on abstractions, not concretions* — `Factory` and clients depend only on the `Product` interface.
 
 ### Standard UML 1 — Simple Factory *(Single Factory Class)*
 > **Visual cue:** 1 concrete `SimpleFactory` class with a `static` method + `switch` pointing directly to 1 `Product` interface.
@@ -128,6 +117,12 @@ classDiagram
 - **`Factory ◁── ConcreteFactoryA / B` (Inheritance — IS-A / extends):** Subclasses `extends` the `abstract` `Factory` to inherit shared workflow (`execute()`) and override `createProduct()`.
 - **`Product ◁╌╌ ConcreteProductA / B` (Realization — IS-A / implements):** Concrete products `implements` `Product`.
 - **`Factory ╌╌> Product` & `ConcreteFactoryA/B ╌╌> ConcreteProductA/B` (Dependency — USES-A):** `Factory` calls `Product` inside `execute()`, and each concrete factory returns its matching concrete product.
+
+**Core Participants (Factory Method):**
+- **`Product` (`interface`):** Common contract shared by all objects the factory creates.
+- **`ConcreteProductA / B`:** Specific product implementations.
+- **`Factory` (`abstract class`, *also called `Creator` in textbooks*):** Declares the `createProduct()` factory method and contains core workflow logic (`execute()`) that uses `Product`.
+- **`ConcreteFactoryA / B`:** Overrides `createProduct()` to instantiate and return a specific `ConcreteProduct`.
 
 ```java
 abstract class DeliveryFactory {                               // [Factory] (abstract)

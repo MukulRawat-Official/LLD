@@ -13,20 +13,10 @@
 
 > **Mental Model (How to Think):** In Strategy, we focus on **swapping behavior at runtime**. We put each interchangeable behavior behind one `interface` (and its concrete classes), hold that `interface` as a **field** inside a `Context` class (`HAS-A` Aggregation), and let the caller switch behaviors anytime via constructor or setter (`void`) without ever editing `Context`.
 
-**Core Participants:**
-- **`Strategy` (`interface`):** Defines the common contract for all interchangeable algorithms.
-- **`ConcreteStrategyA / B`:** Implements a specific algorithm variant.
-- **`Context`:** Holds a `Strategy` reference (`has-a` composition), delegates execution to it, and supports runtime swapping via constructor or setter.
-
 **When to use:**
 - You have multiple variants of a behavior/algorithm (pricing, payment, sorting, routing) and want to swap them at runtime.
 - You want to eliminate `if-else` / `switch` chains that select behavior based on type flags.
 - You want adding a new behavior variant to require **zero changes** to the `Context`.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility):** *One class, one reason to change* — each algorithm lives in its own class instead of one giant `Context`.
-- **OCP (Open/Closed):** *Open for extension, closed for modification* — add a new strategy class without editing `Context`.
-- **DIP (Dependency Inversion):** *Depend on abstractions, not concretions* — `Context` depends on the `Strategy` interface, not concrete classes.
 
 ```mermaid
 classDiagram
@@ -55,6 +45,11 @@ classDiagram
 **Reading the Arrows:**
 - **`Context ◇── Strategy` (Aggregation, weak `has-a`):** `Context` holds a `Strategy` passed in via constructor/setter; the strategy object can exist independently (unlike Composition `◆──`, where the child dies with the parent).
 - **`Strategy ◁╌╌ ConcreteStrategyA / B` (Realization, `implements`):** Concrete classes implement the `Strategy` interface (unlike Inheritance `◁──` / `extends`).
+
+**Core Participants:**
+- **`Strategy` (`interface`):** Defines the common contract for all interchangeable algorithms.
+- **`ConcreteStrategyA / B`:** Implements a specific algorithm variant.
+- **`Context`:** Holds a `Strategy` reference (`has-a` composition), delegates execution to it, and supports runtime swapping via constructor or setter.
 
 ```java
 interface RouteStrategy {                          // [Strategy]

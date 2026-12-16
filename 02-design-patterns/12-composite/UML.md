@@ -11,29 +11,17 @@
 
 **Definition:** Compose objects into tree structures to represent part-whole hierarchies, allowing clients to treat individual leaf objects and nested composite containers uniformly through a single shared interface.
 
-> **Mental Model (How to Think):** Think of **delivery boxes containing products and smaller boxes** (or a company org chart). Both a single item (`Leaf`) and a box (`Composite`) answer the same question (`IS-A` `Component`): a `Leaf` returns its own value directly, while a `Composite` loops over its `List<Component>` children (`HAS-A` — **Shape B**) and recursively combines their answers.
+> **Mental Model (How to Think):** In Composite, we **treat a single item and a nested container through one contract**. Both `Leaf` and `Composite` implement `Component` (`IS-A`), while `Composite` holds `List<Component>` (`HAS-A` — **Shape B**): a `Leaf` returns its own answer directly, and a `Composite` loops over its children and recursively combines their answers.
 
 | Variant | Where `add`/`remove` Live | Trade-off & Interview Choice |
 | :--- | :--- | :--- |
 | **1. Safety (Recommended in Java)** | Declared **only on `Composite`**; `Component` holds only shared operations (`operation()`) | Compile-time safe (`Leaf` cannot accidentally call `add()`), preserves ISP/LSP |
 | **2. Transparency (Classic GoF)** | Declared on **`Component`**; `Leaf` throws `UnsupportedOperationException` | Uniform tree-building API, but pushes bugs to runtime and violates ISP/LSP |
 
-**Core Participants:**
-- **`Component` (`<<interface>>`):** Declares the common operation(s) shared by both individual leaves and nested containers.
-- **`Leaf`:** Represents end objects in the tree with no children; executes `operation()` directly.
-- **`Composite`:** Implements `Component` (`IS-A`), holds `- children : List<Component>` (`Aggregation — Weak HAS-A`), manages child `add`/`remove`, and implements `operation()` by delegating recursively to every child.
-
 **When to use:**
 - **When:** Your domain forms a **recursive tree (part-whole hierarchy)** and callers should run the same operation (`getSize()`, `getPrice()`, `render()`, `evaluate()`) on a single item or an entire nested subtree without `instanceof` checks.
   - **Example:** Order packaging boxes (products inside nested boxes), company org charts (employees under nested departments), UI widget trees (buttons inside nested panels), arithmetic expression trees, and file/folder hierarchies.
 - **When NOT to use:** Your structure is a flat 1-level list (no nesting), or leaves and containers share almost no meaningful common operations.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility Principle — *One class, one reason to change*):** `Leaf` owns atomic item behavior while `Composite` owns child management and recursive aggregation.
-- **OCP (Open/Closed Principle — *Open for extension, closed for modification*):** Adding a new `Leaf` or `Composite` type requires zero edits to existing containers or client traversal code.
-- **LSP (Liskov Substitution Principle — *Subtypes must be substitutable for their base type*):** In the Safety variant, any `Leaf` or `Composite` can replace `Component` cleanly without surprise `UnsupportedOperationException` traps.
-- **ISP (Interface Segregation Principle — *No client should depend on methods it does not use*):** Keeping `add`/`remove` off `Component` avoids forcing `Leaf` to implement child-mutation methods.
-- **DIP (Dependency Inversion Principle — *Depend on abstractions, not concretions*):** `Composite` holds `List<Component>` (not concrete classes), enabling arbitrary nesting depth.
 
 ### Standard GoF Composite UML (Safety Variant)
 
@@ -62,6 +50,11 @@ classDiagram
 - **`Component ◁╌╌ Leaf` (Realization — IS-A / implements):** A leaf implements the shared `Component` contract directly.
 - **`Component ◁╌╌ Composite` (Realization — IS-A / implements):** A container also implements `Component`, so it can live inside another `Composite` or be passed to any client expecting `Component`.
 - **`Composite ◇──> Component` (Aggregation — Weak HAS-A, `0..*`):** `Composite` holds a list of child `Component` references (each child may be either a `Leaf` or another nested `Composite`). Having **both** `IS-A` and `HAS-A` toward `Component` enables arbitrary recursive trees.
+
+**Core Participants:**
+- **`Component` (`<<interface>>`):** Declares the common operation(s) shared by both individual leaves and nested containers.
+- **`Leaf`:** Represents end objects in the tree with no children; executes `operation()` directly.
+- **`Composite`:** Implements `Component` (`IS-A`), holds `- children : List<Component>` (`Aggregation — Weak HAS-A`), manages child `add`/`remove`, and implements `operation()` by delegating recursively to every child.
 
 ```java
 interface CartItem { double getPrice(); }                              // [Component]

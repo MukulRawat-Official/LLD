@@ -11,27 +11,17 @@
 
 **Definition:** Avoid coupling the sender of a request to its receiver by giving multiple handler objects a chance to handle the request sequentially along a dynamically linked chain.
 
-> **Mental Model (How to Think):** Think of **airport security checkpoints** or **customer support escalation (L1 → L2 → Manager)**. Every station implements the same `Handler` contract (`IS-A`) and holds a pointer to the `next` station (`HAS-A` — **Shape B**): each station does its check and either **blocks/resolves** the request right there or forwards it onward with `handleNext(req)`.
+> **Mental Model (How to Think):** In Chain of Responsibility, we **pass a request along a linked pipeline of handlers**. Each step implements `Handler` (`IS-A`) and holds a pointer to `next` (`HAS-A` — **Shape B**): each handler runs one focused check and either stops/handles the request right there or forwards it to `handleNext(req)`.
 
 | Chain Style | How Forwarding Works | Common Interview Use Case |
 | :--- | :--- | :--- |
 | **1. Intercepting / Filter Pipeline** | Every handler validates/enriches and forwards to `next`; **any failure short-circuits** and stops the chain | Auth → Rate Limit → Role Check → Controller (HTTP/API middleware) |
 | **2. First-Match / Greedy Handler** | First handler that can resolve handles it and stops (or splits work and passes the remainder) | Support Escalation (`L1 -> L2 -> Director`), ATM Cash Dispenser (`₹500 -> ₹200 -> ₹100`) |
 
-**Core Participants:**
-- **`Handler` (`<<interface>>`):** Declares the linking method (`setNext(Handler)`) and execution contract (`handle(Request)`).
-- **`BaseHandler` (`<<abstract>>`):** Optional but high-ROI shared base implementing `Handler` (`IS-A`) and holding `- next : Handler` (`Aggregation — Weak HAS-A`), providing fluent `setNext` chaining (`return next;`) and a `protected handleNext(req)` helper so subclasses stay tiny.
-- **`ConcreteHandlerA` / `ConcreteHandlerB`:** Extend `BaseHandler`, perform one focused responsibility, and either short-circuit or call `handleNext(req)`.
-
 **When to use:**
 - **When:** A request must pass through **multiple sequential checks or fallback levels**, and you want to add, remove, or reorder steps at runtime without editing one giant `if/else` method.
   - **Example:** HTTP/API middleware filters (`Auth -> RateLimit -> Validation`), logging level pipelines (`INFO -> WARN -> ERROR`), ATM note dispensing (`₹500 -> ₹200 -> ₹100`), and expense approval limits (`Lead -> Manager -> VP`).
 - **When NOT to use:** Only 1 fixed check exists or steps depend on arbitrary branching graphs instead of a linear pipeline.
-
-**SOLID Principles Enforced:**
-- **SRP (Single Responsibility Principle — *One class, one reason to change*):** Each handler owns exactly one rule (e.g., auth *or* rate limiting) instead of one bloated validator.
-- **OCP (Open/Closed Principle — *Open for extension, closed for modification*):** Inserting a new step (e.g., IP Allowlist) means writing a new handler class and linking it into the chain — zero edits to existing handlers.
-- **DIP (Dependency Inversion Principle — *Depend on abstractions, not concretions*):** Each handler holds a reference only to the `Handler` interface (`next`), never knowing what concrete handler comes after it.
 
 ### Standard GoF Chain of Responsibility UML
 
@@ -65,6 +55,11 @@ classDiagram
 - **`Handler ◁╌╌ BaseHandler` (Realization — IS-A / implements):** `BaseHandler` implements the `Handler` contract so every step looks identical to callers.
 - **`BaseHandler ◇──> Handler` (Aggregation — Weak HAS-A):** `BaseHandler` holds a swappable `next` pointer to the next `Handler` in the chain.
 - **`BaseHandler ◁── ConcreteHandlerA / ConcreteHandlerB` (Inheritance — IS-A / extends):** Concrete handlers inherit `next` storage, `setNext()`, and `handleNext()`.
+
+**Core Participants:**
+- **`Handler` (`<<interface>>`):** Declares the linking method (`setNext(Handler)`) and execution contract (`handle(Request)`).
+- **`BaseHandler` (`<<abstract>>`):** Optional but high-ROI shared base implementing `Handler` (`IS-A`) and holding `- next : Handler` (`Aggregation — Weak HAS-A`), providing fluent `setNext` chaining (`return next;`) and a `protected handleNext(req)` helper so subclasses stay tiny.
+- **`ConcreteHandlerA` / `ConcreteHandlerB`:** Extend `BaseHandler`, perform one focused responsibility, and either short-circuit or call `handleNext(req)`.
 
 ```java
 interface SupportHandler {                                           // [Handler]
