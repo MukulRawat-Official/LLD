@@ -15,7 +15,7 @@
 | 08 | [**Facade**](./08-facade/UML.md) | Structural | 1-Click `OrderCheckoutFacade` Orchestrator |
 | 09 | [**Command**](./09-command/UML.md) | Behavioral | Smart Remote / Editor with `execute()` & `undo()` |
 | 10 | [**Template Method**](./10-template-method/UML.md) | Behavioral | Standardized Settlement / Data Export Pipeline |
-| 11 | **Iterator** | Behavioral | Custom Playlist / Paginated Feed Traversal |
+| 11 | [**Iterator**](./11-iterator/UML.md) | Behavioral | Custom Playlist / Paginated Feed Traversal |
 | 12 | [**Composite**](./12-composite/UML.md) | Structural | Recursive File & Folder System (`getSize()`, `ls()`) |
 | 13 | **Proxy** | Structural | Role-Checked & Cached Service Proxy |
 | 14 | [**Chain of Responsibility**](./14-chain-of-responsibility/UML.md) | Behavioral | API Request Security & Validation Pipeline |
